@@ -8,14 +8,14 @@
 <link rel="apple-touch-icon" href="pic.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Bungee&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg: #0b0f19;
-  --bg-gradient: radial-gradient(circle at top right, #1a2442 0%, #0b0f19 55%);
-  --header-bg: rgba(11, 15, 25, 0.85);
-  --card: #151c2e;
-  --card-hover: #1c253d;
+  --bg: #0a0618;
+  --bg-gradient: radial-gradient(circle at 12% 88%, rgba(236,72,153,0.28) 0%, transparent 45%), radial-gradient(circle at 90% 8%, rgba(99,52,200,0.55) 0%, transparent 50%), linear-gradient(160deg, #1b0a3d 0%, #0e0828 50%, #06030f 100%);
+  --header-bg: rgba(14, 8, 36, 0.85);
+  --card: #1c1140;
+  --card-hover: #2a1860;
   --text: #f8fafc;
   --sub: #94a3b8;
   --border: rgba(255, 255, 255, 0.08);
@@ -333,7 +333,7 @@ header {
   overflow: hidden;
   border: 1px solid rgba(251, 191, 36, 0.25);
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
-  background: #0d1220;
+  background: #150b33;
   aspect-ratio: 16 / 9;
   cursor: pointer;
 }
@@ -341,8 +341,8 @@ header {
 .slide {
   position: absolute;
   inset: 0;
-  opacity: 0;
-  transition: opacity 0.7s ease;
+  transform: translateX(100%);
+  transition: transform 0.85s cubic-bezier(0.65, 0, 0.35, 1);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -351,9 +351,17 @@ header {
 }
 
 .slide.active {
-  opacity: 1;
+  transform: none;
   z-index: 2;
 }
+
+.slide.leave {
+  transform: translateX(-100%);
+  z-index: 1;
+}
+
+.slide.active img { animation: slideZoom 6s ease-out both; }
+@keyframes slideZoom { from { transform: scale(1.12); } to { transform: scale(1); } }
 
 .slide img {
   width: 100%;
@@ -444,7 +452,7 @@ header {
   width: 100%;
   aspect-ratio: 16 / 9;
   border-radius: 10px;
-  background: #0d1220;
+  background: #150b33;
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -548,6 +556,259 @@ header {
     border-radius: 14px;
   }
 }
+
+/* ================= EXTRA: ANIMATED BACKGROUND ================= */
+#bgCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.bg-orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.28;
+  z-index: -1;
+  pointer-events: none;
+  will-change: transform;
+}
+.bg-orb.o1 { width: 420px; height: 420px; background: #ff2e93; top: -120px; left: -100px; animation: orbMove1 22s ease-in-out infinite alternate; }
+.bg-orb.o2 { width: 480px; height: 480px; background: #7c3aed; bottom: -160px; right: -120px; animation: orbMove2 26s ease-in-out infinite alternate; }
+.bg-orb.o3 { width: 320px; height: 320px; background: #22d3ee; top: 45%; left: 55%; opacity: 0.16; animation: orbMove3 30s ease-in-out infinite alternate; }
+
+@keyframes orbMove1 { to { transform: translate(180px, 140px) scale(1.15); } }
+@keyframes orbMove2 { to { transform: translate(-200px, -120px) scale(1.2); } }
+@keyframes orbMove3 { to { transform: translate(-160px, 110px) scale(0.85); } }
+
+/* ================= EXTRA: MARQUEE BAR ================= */
+.marquee-bar {
+  position: relative;
+  overflow: hidden;
+  white-space: nowrap;
+  background: linear-gradient(90deg, rgba(255,46,147,0.22), rgba(124,58,237,0.22), rgba(34,211,238,0.2));
+  border-bottom: 1px solid rgba(251,191,36,0.25);
+  padding: 9px 0;
+}
+.marquee-bar::before,
+.marquee-bar::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 60px;
+  z-index: 2;
+  pointer-events: none;
+}
+.marquee-bar::before { left: 0; background: linear-gradient(90deg, #120a2c, transparent); }
+.marquee-bar::after { right: 0; background: linear-gradient(270deg, #120a2c, transparent); }
+
+.marquee-track {
+  display: inline-flex;
+  animation: marqueeMove 28s linear infinite;
+  will-change: transform;
+}
+.marquee-bar:hover .marquee-track { animation-play-state: paused; }
+
+.marquee-group {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.marquee-item {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  color: #e2e8f0;
+  padding: 0 26px;
+  letter-spacing: 0.4px;
+}
+.marquee-name {
+  font-weight: 800;
+  font-size: 17px;
+  letter-spacing: 2px;
+  background: linear-gradient(90deg, #fbbf24, #f472b6, #60a5fa, #fbbf24);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: nameShine 4s linear infinite;
+  filter: drop-shadow(0 0 8px rgba(251,191,36,0.45));
+}
+@keyframes marqueeMove { to { transform: translateX(-50%); } }
+@keyframes nameShine { to { background-position: 300% 0; } }
+
+/* ================= EXTRA: SCROLL PROGRESS BAR ================= */
+#scrollProgress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0%;
+  z-index: 10000;
+  background: linear-gradient(90deg, #f59e0b, #f472b6, #60a5fa);
+  box-shadow: 0 0 10px rgba(251,191,36,0.8);
+  transition: width 0.1s linear;
+}
+
+/* ================= EXTRA: GLOWING LOGO & TITLES ================= */
+.logo {
+  background: linear-gradient(90deg, #fbbf24, #fde68a, #f59e0b, #fbbf24);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: nameShine 5s linear infinite;
+}
+.brand-icon { animation: iconPulse 2.6s ease-in-out infinite; }
+@keyframes iconPulse {
+  0%, 100% { box-shadow: 0 0 10px rgba(251,191,36,0.35); }
+  50% { box-shadow: 0 0 22px rgba(251,191,36,0.85); }
+}
+.featured-title { animation: titleGlow 3s ease-in-out infinite; }
+@keyframes titleGlow {
+  0%, 100% { text-shadow: 0 0 0 rgba(251,191,36,0); }
+  50% { text-shadow: 0 0 16px rgba(251,191,36,0.6); }
+}
+
+/* ================= EXTRA: CARD SHINE + SCROLL REVEAL ================= */
+.card { position: relative; overflow: hidden; }
+.card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -75%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,0.12), transparent);
+  transform: skewX(-20deg);
+  pointer-events: none;
+}
+.card:hover::after { animation: cardShine 0.9s ease; }
+@keyframes cardShine { to { left: 130%; } }
+
+.card.pre { opacity: 0; transform: var(--from, translateY(40px)) scale(0.85); }
+.card.pre .card-img-wrap img { transform: scale(1.35); filter: blur(5px); }
+.card.pre.in {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.75s ease, transform 0.9s cubic-bezier(0.22, 1.2, 0.36, 1);
+}
+.card.pre.in .card-img-wrap img {
+  transform: none;
+  filter: none;
+  transition: transform 1s ease, filter 0.9s ease;
+}
+
+/* ================= EXTRA: BACK TO TOP BUTTON ================= */
+#toTop {
+  position: fixed;
+  right: 18px;
+  bottom: 22px;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid rgba(251,191,36,0.5);
+  background: rgba(21,28,46,0.9);
+  color: #fbbf24;
+  font-size: 20px;
+  cursor: pointer;
+  z-index: 500;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(14px);
+  transition: all 0.3s ease;
+  box-shadow: 0 0 16px rgba(251,191,36,0.3);
+  animation: toTopBounce 2s ease-in-out infinite;
+}
+#toTop.show { opacity: 1; visibility: visible; transform: none; }
+#toTop:hover { background: #fbbf24; color: #0b0f19; }
+@keyframes toTopBounce { 0%, 100% { margin-bottom: 0; } 50% { margin-bottom: 6px; } }
+
+/* ================= EXTRA: FOOTER ================= */
+.site-footer {
+  text-align: center;
+  padding: 26px 16px 34px;
+  color: var(--sub);
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  border-top: 1px solid var(--border);
+}
+.site-footer b {
+  background: linear-gradient(90deg, #fbbf24, #f472b6, #60a5fa, #fbbf24);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: nameShine 4s linear infinite;
+}
+
+@media (max-width: 480px) {
+  .marquee-item { font-size: 13px; padding: 0 18px; }
+  .marquee-name { font-size: 15px; }
+  .bg-orb { filter: blur(70px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track, .bg-orb, .marquee-name, .logo, .brand-icon,
+  .featured-title, #toTop, .site-footer b { animation: none !important; }
+}
+
+/* ================= EXTRA: HERO NAME ================= */
+.hero-name {
+  text-align: center;
+  padding: 22px 12px 10px;
+  position: relative;
+}
+.hero-title {
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  font-family: 'Bungee', 'Outfit', sans-serif;
+  font-weight: 900;
+  font-size: clamp(34px, 10vw, 92px);
+  line-height: 1.05;
+  letter-spacing: 2px;
+}
+.hero-title span {
+  display: inline-block;
+  color: var(--c);
+  text-shadow: 0 0 14px var(--c), 0 0 34px var(--c), 0 5px 0 rgba(0,0,0,0.55);
+  -webkit-text-stroke: 1.5px rgba(255,255,255,0.35);
+  animation: letterFloat 2.4s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.13s);
+}
+@keyframes letterFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-10px) rotate(-3deg); }
+}
+.hero-sub {
+  margin-top: 8px;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  font-size: clamp(12px, 3vw, 16px);
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  color: #cbd5e1;
+}
+.hero-line {
+  width: min(320px, 70%);
+  height: 4px;
+  margin: 12px auto 0;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #ff3d81, #ffb300, #3dff8a, #35c8ff, #a855f7, #ff3d81);
+  background-size: 300% 100%;
+  animation: nameShine 3s linear infinite;
+  box-shadow: 0 0 16px rgba(255,179,0,0.6);
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-title span, .hero-line, .slide.active img { animation: none !important; }
+  .slide, .card.pre.in { transition: none !important; }
+}
 </style>
 </head>
 <body class="loading-lock">
@@ -566,6 +827,28 @@ header {
     <div class="loader-bar-fill" id="loaderBar"></div>
   </div>
   <div class="loader-percent" id="loaderPercent">0%</div>
+</div>
+
+<!-- BACKGROUND ANIMATION -->
+<canvas id="bgCanvas"></canvas>
+<div class="bg-orb o1"></div>
+<div class="bg-orb o2"></div>
+<div class="bg-orb o3"></div>
+<div id="scrollProgress"></div>
+
+<!-- HERO NAME (change the letters here) -->
+<div class="hero-name">
+  <h1 class="hero-title" aria-label="Nasrullah"><span style="--i:0;--c:#ff3d81">N</span><span style="--i:1;--c:#ffb300">A</span><span style="--i:2;--c:#3dff8a">S</span><span style="--i:3;--c:#35c8ff">R</span><span style="--i:4;--c:#a855f7">U</span><span style="--i:5;--c:#ff6b35">L</span><span style="--i:6;--c:#f5e050">L</span><span style="--i:7;--c:#2ee6d6">A</span><span style="--i:8;--c:#ff4dd8">H</span></h1>
+  <div class="hero-sub">🎮 All Games Hub 🎮</div>
+  <div class="hero-line"></div>
+</div>
+
+<!-- MARQUEE BAR (change the text here) -->
+<div class="marquee-bar">
+  <div class="marquee-track">
+    <div class="marquee-group"><span class="marquee-item marquee-name">★ ALL GAMES HUB ★</span><span class="marquee-item">🎮 Welcome to All Games Hub</span><span class="marquee-item">🔥 Top Featured Games</span><span class="marquee-item">⚡ Fast Download Links</span><span class="marquee-item marquee-name">★ ALL GAMES HUB ★</span><span class="marquee-item">🔍 Search Your Favourite Game</span><span class="marquee-item">🏆 40 Top Games</span></div>
+    <div class="marquee-group"><span class="marquee-item marquee-name">★ ALL GAMES HUB ★</span><span class="marquee-item">🎮 Welcome to All Games Hub</span><span class="marquee-item">🔥 Top Featured Games</span><span class="marquee-item">⚡ Fast Download Links</span><span class="marquee-item marquee-name">★ ALL GAMES HUB ★</span><span class="marquee-item">🔍 Search Your Favourite Game</span><span class="marquee-item">🏆 40 Top Games</span></div>
+  </div>
 </div>
 
 <header>
@@ -1210,13 +1493,34 @@ function buildSlider() {
   });
 }
 
+function snapToStart(el) {
+  // instantly move a slide back to the right side (no animation)
+  el.style.transition = "none";
+  el.classList.remove("leave", "active");
+  void el.offsetWidth;
+  el.style.transition = "";
+}
+
 function goToSlide(index) {
+  if (index === currentSlide) return;
   const slides = document.querySelectorAll(".slide");
   const dots = document.querySelectorAll(".dot");
-  slides[currentSlide].classList.remove("active");
+  const prev = slides[currentSlide];
+  const next = slides[index];
+
+  // new slide waits on the right, then slides in towards the left
+  snapToStart(next);
+  prev.classList.remove("active");
+  prev.classList.add("leave");
+  void next.offsetWidth;
+  next.classList.add("active");
+
+  setTimeout(() => {
+    if (!prev.classList.contains("active")) snapToStart(prev);
+  }, 950);
+
   dots[currentSlide].classList.remove("active");
   currentSlide = index;
-  slides[currentSlide].classList.add("active");
   dots[currentSlide].classList.add("active");
 }
 
@@ -1282,6 +1586,209 @@ document.addEventListener("click", function(e) {
     document.getElementById("suggestions").style.display = "none";
   }
 });
+</script>
+
+<div class="site-footer">Made with ❤ by <b>All Games Hub</b> &nbsp;•&nbsp; Play Smart, Play Safe 🎮</div>
+<button id="toTop" aria-label="Back to top">▲</button>
+
+<script>
+/* ================= EXTRA: STARS + SHOOTING STARS BACKGROUND ================= */
+(function () {
+  const canvas = document.getElementById("bgCanvas");
+  const ctx = canvas.getContext("2d");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let w, h, stars = [], dust = [], shooters = [], running = true, last = 0;
+  const colors = ["255,255,255", "255,214,102", "255,150,210", "140,200,255", "190,160,255"];
+
+  function resize() {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+    const n = Math.min(170, Math.floor(w * h / 5500));
+    stars = [];
+    for (let i = 0; i < n; i++) {
+      stars.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 1.7 + 0.4,
+        c: colors[Math.floor(Math.random() * colors.length)],
+        ph: Math.random() * Math.PI * 2,      // twinkle phase
+        sp: Math.random() * 1.6 + 0.5,        // twinkle speed
+        big: Math.random() < 0.14             // 4-point sparkle star
+      });
+    }
+    const d = Math.min(35, Math.floor(w * h / 26000));
+    dust = [];
+    for (let i = 0; i < d; i++) {
+      dust.push({
+        x: Math.random() * w, y: Math.random() * h,
+        r: Math.random() * 2 + 0.8,
+        vx: (Math.random() - 0.5) * 0.3,
+        vy: -(Math.random() * 0.4 + 0.1),
+        c: colors[1 + Math.floor(Math.random() * 4)],
+        a: Math.random() * 0.4 + 0.2
+      });
+    }
+  }
+
+  function sparkle(x, y, size, alpha, c) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = "rgba(" + c + "," + alpha + ")";
+    ctx.shadowColor = "rgba(" + c + ",0.9)";
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.moveTo(0, -size * 3.2);
+    ctx.quadraticCurveTo(size * 0.35, -size * 0.35, size * 3.2, 0);
+    ctx.quadraticCurveTo(size * 0.35, size * 0.35, 0, size * 3.2);
+    ctx.quadraticCurveTo(-size * 0.35, size * 0.35, -size * 3.2, 0);
+    ctx.quadraticCurveTo(-size * 0.35, -size * 0.35, 0, -size * 3.2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function spawnShooter() {
+    const fromTop = Math.random() < 0.5;
+    shooters.push({
+      x: fromTop ? Math.random() * w : w + 20,
+      y: fromTop ? -20 : Math.random() * h * 0.5,
+      vx: -(Math.random() * 5 + 7),
+      vy: Math.random() * 3 + 4,
+      len: Math.random() * 90 + 70,
+      life: 1,
+      c: colors[Math.floor(Math.random() * colors.length)]
+    });
+  }
+
+  function draw(t) {
+    if (!running) return;
+    t = t / 1000;
+    ctx.clearRect(0, 0, w, h);
+
+    // twinkling stars (fade in and out)
+    for (let i = 0; i < stars.length; i++) {
+      const s = stars[i];
+      const a = 0.12 + 0.88 * (0.5 + 0.5 * Math.sin(t * s.sp + s.ph));
+      if (s.big) {
+        sparkle(s.x, s.y, s.r, a, s.c);
+      } else {
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r * (0.7 + 0.5 * a), 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(" + s.c + "," + a + ")";
+        ctx.shadowColor = "rgba(" + s.c + ",0.8)";
+        ctx.shadowBlur = 6;
+        ctx.fill();
+      }
+    }
+
+    // floating glowing dust going up
+    for (let i = 0; i < dust.length; i++) {
+      const p = dust[i];
+      p.x += p.vx; p.y += p.vy;
+      if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
+      if (p.x < -10) p.x = w + 10;
+      if (p.x > w + 10) p.x = -10;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(" + p.c + "," + p.a + ")";
+      ctx.shadowColor = "rgba(" + p.c + ",0.8)";
+      ctx.shadowBlur = 10;
+      ctx.fill();
+    }
+
+    // shooting stars
+    if (shooters.length < 3 && Math.random() < 0.012) spawnShooter();
+    for (let i = shooters.length - 1; i >= 0; i--) {
+      const m = shooters[i];
+      m.x += m.vx; m.y += m.vy;
+      m.life -= 0.008;
+      const k = Math.hypot(m.vx, m.vy);
+      const tx = m.x - (m.vx / k) * m.len;
+      const ty = m.y - (m.vy / k) * m.len;
+      const g = ctx.createLinearGradient(m.x, m.y, tx, ty);
+      g.addColorStop(0, "rgba(" + m.c + "," + Math.max(m.life, 0) + ")");
+      g.addColorStop(1, "rgba(" + m.c + ",0)");
+      ctx.shadowBlur = 10;
+      ctx.shadowColor = "rgba(" + m.c + ",0.9)";
+      ctx.strokeStyle = g;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(m.x, m.y);
+      ctx.lineTo(tx, ty);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, 2, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255,255,255," + Math.max(m.life, 0) + ")";
+      ctx.fill();
+      if (m.life <= 0 || m.x < -150 || m.y > h + 150) shooters.splice(i, 1);
+    }
+
+    requestAnimationFrame(draw);
+  }
+
+  resize();
+  window.addEventListener("resize", resize);
+  document.addEventListener("visibilitychange", function () {
+    running = !document.hidden;
+    if (running && !reduce) requestAnimationFrame(draw);
+  });
+  if (reduce) { running = true; draw(0); running = false; } else { requestAnimationFrame(draw); }
+})();
+
+/* ================= EXTRA: SCROLL PROGRESS + BACK TO TOP ================= */
+(function () {
+  const bar = document.getElementById("scrollProgress");
+  const btn = document.getElementById("toTop");
+  function onScroll() {
+    const st = window.scrollY || document.documentElement.scrollTop;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.width = (max > 0 ? (st / max) * 100 : 0) + "%";
+    btn.classList.toggle("show", st > 500);
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  btn.addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  onScroll();
+})();
+
+/* ================= EXTRA: CARDS ANIMATE IN ON SCROLL ================= */
+(function () {
+  const cards = document.querySelectorAll(".card");
+  const grid = document.getElementById("gamesGrid");
+  if (!("IntersectionObserver" in window)) return;
+
+  function setDirection(c) {
+    const g = grid.getBoundingClientRect();
+    const r = c.getBoundingClientRect();
+    const cols = getComputedStyle(grid).gridTemplateColumns.split(" ").length;
+    let from = "translateY(50px)";
+    if (cols >= 3) {
+      const pos = (r.left - g.left) / g.width;
+      if (pos < 0.2) from = "translateX(-90px) rotate(-4deg)";
+      else if (pos > 0.55) from = "translateX(90px) rotate(4deg)";
+      else from = "translateY(70px)";
+    } else if (cols === 2) {
+      from = (r.left - g.left) < g.width / 2 ? "translateX(-70px) rotate(-3deg)" : "translateX(70px) rotate(3deg)";
+    }
+    c.style.setProperty("--from", from);
+  }
+
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        const c = e.target;
+        io.unobserve(c);
+        const delay = (Array.prototype.indexOf.call(cards, c) % 3) * 120;
+        setTimeout(function () {
+          c.classList.add("in");
+          setTimeout(function () { c.classList.remove("pre", "in"); }, 1100);
+        }, delay);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  cards.forEach(function (c) { setDirection(c); c.classList.add("pre"); io.observe(c); });
+})();
 </script>
 
 </body>
